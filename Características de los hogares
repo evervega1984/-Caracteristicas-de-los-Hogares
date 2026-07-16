@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Características de los Hogares · Paraguay 2002-2022 · INE</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"></script>
+<script>
+  // Respaldo si cdnjs falla: intenta jsDelivr
+  window.addEventListener('DOMContentLoaded', function(){
+    if (typeof Chart === 'undefined') {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js';
+      s.onload = function(){ window.dispatchEvent(new Event('chartjs-ready')); };
+      document.head.appendChild(s);
+    } else {
+      window.dispatchEvent(new Event('chartjs-ready'));
+    }
+  });
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --maroon:#274565;
+  --maroon-dark:#1A2E44;
+  --maroon-light:#df3d2e;
+  --cream:#F8F7F5;
+  --cream-2:#EAE9E9;
+  --rose:#E3D2CE;
+  --rose-light:#F3EAE7;
+  --gold:#da8451;
+  --ink:#1C2A34;
+  --muted:#5E6E76;
+  --line:#BCC7C9;
+  --radius:18px;
+  --shadow: 0 10px 30px -12px rgba(85,17,25,.25);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Manrope', sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{font-family:'Fraunces', serif; font-weight:700; letter-spacing:-0.01em;}
+::selection{background:var(--gold); color:#fff;}
+
+/* Decorative wave */
+.wave{
+  position:absolute; left:0; right:0; height:90px; overflow:hidden; z-index:0;
+}
+.wave svg{width:100%; height:100%; display:block;}
+
+/* NAV */
+.topnav{
+  position:sticky; top:0; z-index:100;
+  background:rgba(243,238,228,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topnav-inner{
+  max-width:1240px; margin:0 auto; padding:14px 28px;
+  display:flex; align-items:center; justify-content:space-between; gap:24px;
+}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand-mark{
+  width:38px; height:38px; border-radius:50%;
+  background:conic-gradient(from 180deg, var(--maroon), var(--gold), var(--maroon));
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-family:'Fraunces',serif; font-weight:900; font-size:15px;
+}
+.brand-text{font-size:13px; line-height:1.15;}
+.brand-text b{display:block; font-family:'Fraunces',serif; font-size:15px; color:var(--maroon-dark);}
+.brand-text span{color:var(--muted); font-size:11px; letter-spacing:.04em; text-transform:uppercase;}
+.navlinks{display:flex; gap:2px; flex-wrap:wrap;}
+.navlinks a{
+  font-size:12.5px; font-weight:600; color:var(--ink); text-decoration:none;
+  padding:8px 12px; border-radius:100px; letter-spacing:.01em; white-space:nowrap;
+  transition:.2s;
+}
+.navlinks a:hover{background:var(--rose-light); color:var(--maroon-dark);}
+.navlinks a.active{background:var(--maroon); color:#fff;}
+.navtoggle{display:none;}
+
+@media(max-width:1050px){
+  .navlinks{display:none; position:absolute; top:100%; left:0; right:0; background:var(--cream);
+    flex-direction:column; padding:10px 20px 20px; border-bottom:1px solid var(--line); box-shadow:var(--shadow);}
+  .navlinks.open{display:flex;}
+  .navtoggle{display:block; background:var(--maroon); color:#fff; border:none; padding:9px 14px; border-radius:100px; font-weight:700; cursor:pointer; font-size:13px;}
+}
+
+/* HERO */
+.hero{
+  position:relative; padding:76px 28px 130px; overflow:hidden;
+  background:
+    radial-gradient(circle at 85% -10%, rgba(198,154,60,.18), transparent 55%),
+    radial-gradient(circle at -5% 30%, rgba(126,33,48,.10), transparent 45%);
+}
+.hero-inner{max-width:1120px; margin:0 auto; position:relative; z-index:2;}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--maroon); color:#fff; font-size:11.5px; font-weight:700;
+  letter-spacing:.09em; text-transform:uppercase; padding:7px 14px; border-radius:100px;
+  margin-bottom:26px;
+}
+.eyebrow::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--gold);}
+.hero h1{
+  font-size:clamp(2.4rem, 5.6vw, 4.6rem); line-height:.98; color:var(--maroon-dark);
+  max-width:840px; margin-bottom:22px;
+}
+.hero h1 em{font-style:italic; color:var(--maroon-light); font-weight:400;}
+.hero p{font-size:17px; color:var(--muted); max-width:600px; margin-bottom:38px;}
+.hero-source{font-size:12.5px; color:var(--muted); font-style:italic;}
+
+.hero-stats{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line);
+  border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); margin-top:10px;
+}
+.hstat{background:#fff; padding:24px 20px;}
+.hstat .num{font-family:'Fraunces',serif; font-size:clamp(1.6rem,3vw,2.3rem); font-weight:800; color:var(--maroon);}
+.hstat .lbl{font-size:12px; color:var(--muted); margin-top:4px; line-height:1.35;}
+@media(max-width:760px){.hero-stats{grid-template-columns:repeat(2,1fr);}}
+
+/* GHOST WAVE at hero bottom */
+.hero-wave{position:absolute; bottom:-2px; left:0; right:0; z-index:1;}
+
+/* SECTIONS */
+.section{max-width:1160px; margin:0 auto; padding:70px 28px; scroll-margin-top:80px;}
+.section-alt{background:#fff;}
+.section-head{max-width:680px; margin-bottom:44px;}
+.tag{
+  display:inline-block; font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:10px;
+}
+.section-head h2{font-size:clamp(1.7rem,3.4vw,2.4rem); color:var(--maroon-dark); margin-bottom:12px;}
+.section-head p{color:var(--muted); font-size:15.5px;}
+
+.grid-2{display:grid; grid-template-columns:1.1fr .9fr; gap:34px;}
+.grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+@media(max-width:900px){.grid-2{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+
+.card{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  padding:26px; box-shadow:var(--shadow);
+}
+.card h3{font-size:16px; color:var(--maroon-dark); margin-bottom:4px;}
+.card .sub{font-size:12.5px; color:var(--muted); margin-bottom:16px;}
+.chart-wrap{position:relative; height:320px;}
+.chart-wrap.small{height:250px;}
+
+/* Tabs */
+.tabs{display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap;}
+.tabbtn{
+  border:1px solid var(--line); background:var(--cream-2); color:var(--ink);
+  font-family:'Manrope'; font-weight:700; font-size:12.5px; padding:8px 15px;
+  border-radius:100px; cursor:pointer; transition:.2s;
+}
+.tabbtn:hover{border-color:var(--maroon-light);}
+.tabbtn.active{background:var(--maroon); border-color:var(--maroon); color:#fff;}
+
+/* KPI pills */
+.kpi-row{display:flex; gap:14px; flex-wrap:wrap; margin-top:6px;}
+.kpi{
+  flex:1; min-width:130px; background:var(--rose-light); border-radius:14px; padding:16px 16px;
+  border:1px solid var(--rose);
+}
+.kpi .n{font-family:'Fraunces',serif; font-weight:800; font-size:1.5rem; color:var(--maroon);}
+.kpi .l{font-size:11.5px; color:var(--muted); margin-top:2px;}
+
+/* Insight callout */
+.insight{
+  border-left:4px solid var(--gold); background:var(--cream-2); border-radius:0 12px 12px 0;
+  padding:14px 18px; font-size:13.5px; color:var(--ink); margin-top:16px;
+}
+.insight b{color:var(--maroon-dark);}
+
+/* Definition chips - household types */
+.deftypes{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:10px;}
+@media(max-width:900px){.deftypes{grid-template-columns:repeat(2,1fr);}}
+.deftype{
+  background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 14px; text-align:center;
+  transition:.2s; cursor:default;
+}
+.deftype:hover{transform:translateY(-3px); box-shadow:var(--shadow); border-color:var(--maroon-light);}
+.deftype .ic{font-size:26px; margin-bottom:8px;}
+.deftype .t{font-weight:800; font-size:12.5px; color:var(--maroon-dark);}
+.deftype .d{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.4;}
+
+/* Slider */
+.slider-wrap{margin-top:18px;}
+input[type=range]{
+  width:100%; -webkit-appearance:none; height:6px; border-radius:10px;
+  background:linear-gradient(90deg, var(--maroon) 0%, var(--gold) 100%); outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:20px; height:20px; border-radius:50%;
+  background:#fff; border:3px solid var(--maroon); cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.25);
+}
+.year-badges{display:flex; justify-content:space-between; margin-top:8px; font-size:11.5px; color:var(--muted); font-weight:700;}
+.year-current{
+  text-align:center; font-family:'Fraunces',serif; font-size:2.1rem; font-weight:800; color:var(--maroon);
+  margin-top:2px;
+}
+
+/* Accordion */
+.accordion-item{border-bottom:1px solid var(--line);}
+.accordion-item:first-child{border-top:1px solid var(--line);}
+.accordion-btn{
+  width:100%; text-align:left; background:none; border:none; padding:18px 4px;
+  display:flex; justify-content:space-between; align-items:center; cursor:pointer;
+  font-family:'Fraunces',serif; font-size:16.5px; font-weight:700; color:var(--maroon-dark);
+}
+.accordion-btn .plus{font-size:20px; color:var(--gold); transition:.25s; font-family:'Manrope';}
+.accordion-item.open .plus{transform:rotate(45deg);}
+.accordion-panel{max-height:0; overflow:hidden; transition:max-height .3s ease;}
+.accordion-panel p{padding:0 4px 20px; font-size:14.5px; color:var(--ink); max-width:820px;}
+
+/* Indigenous section theme accent */
+.section-indigena{
+  background:linear-gradient(180deg, var(--maroon-dark), var(--maroon) 70%);
+  color:#fff; border-radius:32px; margin:0 20px; padding:70px 40px;
+}
+.section-indigena .section-head h2, .section-indigena .tag{color:#fff;}
+.section-indigena .tag{color:var(--gold);}
+.section-indigena .section-head p{color:rgba(255,255,255,.75);}
+.section-indigena .card{background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.18); backdrop-filter:blur(6px);}
+.section-indigena .card h3{color:#fff;}
+.section-indigena .card .sub{color:rgba(255,255,255,.65);}
+.section-indigena .tabbtn{background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.2); color:#fff;}
+.section-indigena .tabbtn.active{background:var(--gold); border-color:var(--gold); color:var(--maroon-dark);}
+.section-indigena .kpi{background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.18);}
+.section-indigena .kpi .n{color:var(--gold);}
+.section-indigena .kpi .l{color:rgba(255,255,255,.7);}
+
+.lang-legend{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;}
+.lang-chip{display:flex; align-items:center; gap:7px; font-size:12px; background:rgba(255,255,255,.07); padding:6px 12px; border-radius:100px;}
+.lang-dot{width:10px; height:10px; border-radius:50%;}
+
+/* Footer */
+footer{
+  background:var(--maroon-dark); color:rgba(255,255,255,.75); padding:50px 28px 30px; margin-top:40px;
+}
+.footer-inner{max-width:1160px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:30px;}
+.footer-inner h4{color:#fff; font-size:15px; margin-bottom:10px;}
+.footer-inner p, .footer-inner li{font-size:12.5px; color:rgba(255,255,255,.62); line-height:1.7;}
+.footer-inner ul{list-style:none;}
+.footer-bottom{max-width:1160px; margin:30px auto 0; padding-top:20px; border-top:1px solid rgba(255,255,255,.15); font-size:11.5px; color:rgba(255,255,255,.45); text-align:center;}
+
+/* Legend note */
+.note{font-size:11.5px; color:var(--muted); margin-top:10px; font-style:italic;}
+
+/* scrollreveal */
+.reveal{opacity:1; transform:translateY(0); transition:opacity .6s ease, transform .6s ease;}
+.reveal.pending{opacity:0; transform:translateY(18px);}
+.reveal.show{opacity:1; transform:translateY(0);}
+
+.pillrow{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+.pill{background:var(--cream-2); border:1px solid var(--line); border-radius:100px; padding:6px 14px; font-size:12px; font-weight:700; color:var(--maroon-dark);}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">
+      <div class="brand-mark">NE</div>
+      <div class="brand-text"><b>Características de los Hogares</b><span>INE Paraguay · CNPV 2002–2022</span></div>
+    </div>
+    <button class="navtoggle" onclick="document.getElementById('navlinks').classList.toggle('open')">Menú ☰</button>
+    <div class="navlinks" id="navlinks">
+      <a href="#inicio">Inicio</a>
+      <a href="#tipos">Tipos de hogar</a>
+      <a href="#tamano">Tamaño</a>
+      <a href="#jefatura">Jefatura</a>
+      <a href="#pobreza">Pobreza (NBI)</a>
+      <a href="#ciclo">Ciclo de vida</a>
+      <a href="#uniones">Uniones</a>
+      <a href="#indigena">Pueblos indígenas</a>
+      <a href="#conclusiones">Conclusiones</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-inner">
+    <span class="eyebrow">Censo Nacional de Población y Viviendas · 2002 · 2012 · 2022</span>
+    <h1>Cómo cambiaron<br><em>los hogares</em> paraguayos<br>en dos décadas</h1>
+    <p>Un recorrido visual por la tipología, tamaño, jefatura, educación, pobreza y ciclo de vida de los hogares de Paraguay, incluyendo un capítulo dedicado a los pueblos indígenas.</p>
+    <p class="hero-source">Elaboración propia a partir de INE, Censo Nacional de Población y Viviendas 2002, 2012 y 2022 — "Características de los hogares" (Roberto Céspedes, INE/UNFPA/BID, 2026).</p>
+
+    <div class="hero-stats reveal">
+      <div class="hstat"><div class="num">1.770.885</div><div class="lbl">Hogares totales en 2022 (vs. 1.107.297 en 2002)</div></div>
+      <div class="hstat"><div class="num">41,0%</div><div class="lbl">Hogares con jefatura femenina en 2022 (25,9% en 2002)</div></div>
+      <div class="hstat"><div class="num">15,5%</div><div class="lbl">Hogares unipersonales en 2022 (8,4% en 2002)</div></div>
+      <div class="hstat"><div class="num">28,3%</div><div class="lbl">Hogares con al menos una NBI en 2022 (59,0% en 2002)</div></div>
+    </div>
+  </div>
+  <div class="hero-wave">
+    <svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0,40 C300,100 700,0 1000,50 C1250,90 1350,60 1440,40 L1440,100 L0,100 Z" fill="#F8F7F5"></path></svg>
+  </div>
+</section>
+
+<!-- TIPOS DE HOGAR -->
+<section class="section" id="tipos">
+  <div class="section-head reveal">
+    <span class="tag">Sección 01 — Tipología</span>
+    <h2>Los cinco tipos de hogar</h2>
+    <p>El hogar nuclear completo sigue siendo mayoritario, pero pierde peso frente al crecimiento sostenido de los hogares unipersonales y la reducción de los extendidos.</p>
+  </div>
+
+  <div class="deftypes reveal">
+    <div class="deftype"><div class="ic">👤</div><div class="t">Unipersonal</div><div class="d">Una sola persona. Sin cónyuge ni hijos.</div></div>
+    <div class="deftype"><div class="ic">👨‍👩‍👧</div><div class="t">Nuclear completo</div><div class="d">Pareja, con o sin hijos.</div></div>
+    <div class="deftype"><div class="ic">👩‍👧</div><div class="t">Nuclear incompleto</div><div class="d">Jefe/a con hijos, sin cónyuge (monoparental).</div></div>
+    <div class="deftype"><div class="ic">👪</div><div class="t">Extendido</div><div class="d">Núcleo + otro pariente conviviente.</div></div>
+    <div class="deftype"><div class="ic">🏠</div><div class="t">Compuesto</div><div class="d">Con parientes y no parientes en el hogar.</div></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:36px;">
+    <div class="card reveal">
+      <h3>Evolución nacional por tipo de hogar</h3>
+      <div class="sub">% de hogares · 2002-2012-2022</div>
+      <div class="chart-wrap"><canvas id="chartTipos"></canvas></div>
+      <div class="insight"><b>Lectura clave:</b> el hogar extendido cae de 32,4% (2002) a 26,7% (2022) mientras el unipersonal casi se duplica (8,4% → 15,5%).</div>
+    </div>
+    <div class="card reveal">
+      <h3>Urbano vs. rural, 2022</h3>
+      <div class="sub">% de hogares por área</div>
+      <div class="tabs">
+        <button class="tabbtn active" data-ur="2002">2002</button>
+        <button class="tabbtn" data-ur="2012">2012</button>
+        <button class="tabbtn" data-ur="2022">2022</button>
+      </div>
+      <div class="chart-wrap small"><canvas id="chartUR"></canvas></div>
+      <div class="note">El hogar nuclear completo predomina más en el área rural; el nuclear incompleto y el unipersonal, en la urbana.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TAMAÑO Y COMPOSICIÓN -->
+<section class="section section-alt" id="tamano">
+  <div class="section-head reveal">
+    <span class="tag">Sección 02 — Tamaño y composición</span>
+    <h2>Hogares cada vez más pequeños</h2>
+    <p>El promedio de personas por hogar bajó de 4,6 (2002) a 3,4 (2022), en línea con el descenso de la fecundidad.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>Promedio de personas por hogar</h3>
+      <div class="sub">Excluye hogar unipersonal, personal doméstico y sus parientes</div>
+      <div class="chart-wrap"><canvas id="chartTamano"></canvas></div>
+    </div>
+    <div class="card reveal">
+      <h3>Hogares con hijos vs. sin hijos</h3>
+      <div class="sub">% del total de hogares, 2002-2022</div>
+      <div class="chart-wrap"><canvas id="chartComposicion"></canvas></div>
+      <div class="insight">En 2002, <b>8 de cada 10</b> hogares tenían hijos; en 2022 son <b>7 de cada 10</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- JEFATURA -->
+<section class="section" id="jefatura">
+  <div class="section-head reveal">
+    <span class="tag">Sección 03 — Jefatura femenina</span>
+    <h2>El termómetro de los cambios</h2>
+    <p>Explorá cómo creció la jefatura de hogar femenina entre 2002 y 2022, arrastrá el control para comparar los tres censos.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>Jefatura femenina por tipo de hogar</h3>
+      <div class="sub">% de hogares con jefa mujer</div>
+      <div class="slider-wrap">
+        <input type="range" id="jefSlider" min="0" max="2" value="2" step="1">
+        <div class="year-badges"><span>2002</span><span>2012</span><span>2022</span></div>
+      </div>
+      <div class="year-current" id="jefYear">2022</div>
+      <div class="chart-wrap"><canvas id="chartJefatura"></canvas></div>
+    </div>
+    <div class="card reveal">
+      <h3>Estado civil de las jefas de hogar</h3>
+      <div class="sub">% sobre el total de jefas · 2002 vs 2022</div>
+      <div class="chart-wrap"><canvas id="chartEstadoCivil"></canvas></div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="n">×1,9</div><div class="l">crecimiento de jefas "unidas" 2002-2022</div></div>
+        <div class="kpi"><div class="n">4/10</div><div class="l">hogares con jefa mujer en 2022</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:24px;">
+    <h3>Años promedio de estudio de jefes/as por tipo de hogar (2022)</h3>
+    <div class="sub">Área urbana vs. rural — brecha educativa geográfica &gt; brecha de género</div>
+    <div class="chart-wrap"><canvas id="chartEducacion"></canvas></div>
+  </div>
+</section>
+
+<!-- POBREZA / NBI -->
+<section class="section section-alt" id="pobreza">
+  <div class="section-head reveal">
+    <span class="tag">Sección 04 — Pobreza (NBI)</span>
+    <h2>Necesidades Básicas Insatisfechas por tipo de hogar</h2>
+    <p>Los avances materiales (vivienda, saneamiento) superan a los avances en capital humano (educación, subsistencia).</p>
+  </div>
+
+  <div class="kpi-row reveal" style="margin-bottom:26px;">
+    <div class="kpi"><div class="n">59,0% → 28,3%</div><div class="l">hogares con al menos 1 NBI, 2002-2022</div></div>
+    <div class="kpi"><div class="n">-30,3pp</div><div class="l">mejora en infraestructura sanitaria (la mayor)</div></div>
+    <div class="kpi"><div class="n">-5,9pp</div><div class="l">mejora en capacidad de subsistencia (la menor)</div></div>
+  </div>
+
+  <div class="card reveal">
+    <h3>Perfil de privaciones por tipo de hogar (2022)</h3>
+    <div class="sub">% de hogares con esa privación específica</div>
+    <div class="tabs" id="nbiTabs">
+      <button class="tabbtn active" data-nbi="Total">Total</button>
+      <button class="tabbtn" data-nbi="Unipersonal">Unipersonal</button>
+      <button class="tabbtn" data-nbi="Nuclear completo">Nuclear completo</button>
+      <button class="tabbtn" data-nbi="Nuclear incompleto">Nuclear incompleto</button>
+      <button class="tabbtn" data-nbi="Extendido">Extendido</button>
+      <button class="tabbtn" data-nbi="Compuesto">Compuesto</button>
+    </div>
+    <div class="chart-wrap"><canvas id="chartNBI"></canvas></div>
+    <div class="insight" id="nbiInsight"><b>Total:</b> las mayores privaciones están en acceso a la educación (10,6%) e infraestructura sanitaria (10,4%).</div>
+  </div>
+</section>
+
+<!-- CICLO DE VIDA -->
+<section class="section" id="ciclo">
+  <div class="section-head reveal">
+    <span class="tag">Sección 05 — Ciclo de vida familiar</span>
+    <h2>Los hogares empiezan a envejecer</h2>
+    <p>En 2002, 66% de los hogares estaba en fase "joven" (de pareja sola a estabilización). En 2022, ese peso cayó a un empate técnico con la fase de desmembramiento.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>Tres etapas clave del ciclo de vida</h3>
+      <div class="sub">% de hogares, 2002-2022</div>
+      <div class="chart-wrap"><canvas id="chartCiclo"></canvas></div>
+    </div>
+    <div class="card reveal">
+      <h3>Visión dicotómica: joven vs. envejecido</h3>
+      <div class="sub">De pareja sola a estabilización · de desmembramiento a unipersonal mayor</div>
+      <div class="chart-wrap"><canvas id="chartCicloDoble"></canvas></div>
+      <div class="insight">El giro es de <b>~8 puntos porcentuales por década</b>: sostenido e ininterrumpido.</div>
+    </div>
+  </div>
+</section>
+
+<!-- UNIONES -->
+<section class="section section-alt" id="uniones">
+  <div class="section-head reveal">
+    <span class="tag">Sección 06 — Uniones consensuales</span>
+    <h2>Matrimonio vs. unión libre: un empate histórico</h2>
+    <p>Por primera vez en la serie, las mujeres unidas (51,2%) superan levemente a las casadas (48,8%) entre los 15 y 64 años.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>Mujeres casadas y unidas, 15-64 años</h3>
+      <div class="sub">Composición % del total de casadas + unidas</div>
+      <div class="chart-wrap"><canvas id="chartUniones"></canvas></div>
+    </div>
+    <div class="card reveal">
+      <h3>Casadas vs. Unidas — Total nacional</h3>
+      <div class="sub">% sobre el total de mujeres casadas o unidas de 15-64 años</div>
+      <div class="chart-wrap"><canvas id="chartCasadasUnidas"></canvas></div>
+      <div class="pillrow">
+        <span class="pill">2002 → 69,7% casadas / 30,3% unidas</span>
+        <span class="pill">2022 → 48,8% casadas / 51,2% unidas</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INDÍGENA -->
+<div style="margin:70px 0;">
+<section class="section-indigena" id="indigena">
+  <div class="section-head reveal">
+    <span class="tag">Sección 07 — Pueblos indígenas</span>
+    <h2>Hogares indígenas: otras realidades</h2>
+    <p>137.547 personas indígenas en 2022 (87.099 en 2002), organizadas en 5 familias lingüísticas y 19 pueblos. La dinámica de sus hogares corre en paralelo al patrón "nacional", pero con matices propios.</p>
+  </div>
+
+  <div class="kpi-row reveal" style="margin-bottom:26px;">
+    <div class="kpi"><div class="n">137.547</div><div class="l">personas indígenas en 2022 (censo indígena)</div></div>
+    <div class="kpi"><div class="n">87,8%</div><div class="l">población indígena residente en área rural</div></div>
+    <div class="kpi"><div class="n">43,6%</div><div class="l">hogares indígenas con jefatura femenina (14,8% en 2002)</div></div>
+    <div class="kpi"><div class="n">2,4×</div><div class="l">casamiento cultura indígena vs. Registro Civil (2022; era 5,3× en 2012)</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>Tipos de hogar indígena</h3>
+      <div class="sub">% de hogares, 2002-2012-2022</div>
+      <div class="chart-wrap"><canvas id="chartIndigenaTipos"></canvas></div>
+    </div>
+    <div class="card reveal">
+      <h3>Peso poblacional por familia lingüística</h3>
+      <div class="sub">2022 · 5 familias, 19 pueblos</div>
+      <div class="chart-wrap small"><canvas id="chartLenguas"></canvas></div>
+      <div class="lang-legend" id="langLegend"></div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:24px;">
+    <h3>Jefatura femenina indígena por familia lingüística</h3>
+    <div class="sub">% de hogares con jefa mujer, 2002 vs 2022</div>
+    <div class="chart-wrap"><canvas id="chartJefaturaIndigena"></canvas></div>
+  </div>
+</section>
+</div>
+
+<!-- CONCLUSIONES -->
+<section class="section" id="conclusiones">
+  <div class="section-head reveal">
+    <span class="tag">Síntesis</span>
+    <h2>Conclusiones y recomendaciones</h2>
+    <p>Dos décadas de cambios lentos pero sostenidos en la estructura de los hogares paraguayos.</p>
+  </div>
+
+  <div id="accordion">
+    <div class="accordion-item open">
+      <button class="accordion-btn">01 · El hogar nuclear completo sigue siendo mayoritario <span class="plus">+</span></button>
+      <div class="accordion-panel"><p>Pero con cambios internos relevantes: creciente jefatura femenina, reducción de la brecha urbano-rural, crecimiento de los hogares unipersonales y reducción de los extendidos. La cantidad de personas por hogar y el peso de los hijos en su composición también decrecen.</p></div>
+    </div>
+    <div class="accordion-item">
+      <button class="accordion-btn">02 · La jefatura femenina alcanzó 4 de cada 10 hogares <span class="plus">+</span></button>
+      <div class="accordion-panel"><p>Se mantiene hegemónica en los hogares nucleares incompletos, pero también creció en los unipersonales, extendidos e incluso en los nucleares completos. El requerimiento de ocupación e ingresos es cada vez mayor, con diferencias importantes según estado civil.</p></div>
+    </div>
+    <div class="accordion-item">
+      <button class="accordion-btn">03 · Las NBI bajaron a la mitad, con avances desiguales <span class="plus">+</span></button>
+      <div class="accordion-panel"><p>Los mayores avances fueron en aspectos materiales (vivienda e infraestructura sanitaria); los menores, en capacitación y capacidad humana (educación y subsistencia). Unipersonales, nucleares incompletos y extendidos concentran más privaciones "de las personas"; compuestos y nucleares completos, más privaciones materiales.</p></div>
+    </div>
+    <div class="accordion-item">
+      <button class="accordion-btn">04 · Los hogares comenzaron a envejecer <span class="plus">+</span></button>
+      <div class="accordion-panel"><p>El ciclo de vida familiar muestra la reducción de los hogares "jóvenes" y el crecimiento del desmembramiento, con un atraso persistente pero decreciente en el sector rural.</p></div>
+    </div>
+    <div class="accordion-item">
+      <button class="accordion-btn">05 · Uniones consensuales de nuevo tipo <span class="plus">+</span></button>
+      <div class="accordion-panel"><p>Más tardías, con mayor nivel educativo, y en franco crecimiento frente al matrimonio formal. Implican nuevos desafíos económicos y legales para la definición de jefaturas.</p></div>
+    </div>
+    <div class="accordion-item">
+      <button class="accordion-btn">06 · Recomendación central: política habitacional diferenciada <span class="plus">+</span></button>
+      <div class="accordion-panel"><p>El reconocimiento de los distintos tipos de hogares y familias —y sus desiguales recursos— debe orientar los instrumentos de calificación de pobreza, el diseño de vivienda según ciclo de vida, y una lectura culturalmente situada de los hogares indígenas.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div style="max-width:320px;">
+      <h4>Características de los Hogares</h4>
+      <p>Dashboard de elaboración propia a partir de: Instituto Nacional de Estadística (INE). Características de los Hogares. Resultados del Censo Nacional de Población y Viviendas 2022 y del IV Censo Nacional de Población y Viviendas para Pueblos Indígenas 2022. Fernando de la Mora, mayo 2026.</p>
+    </div>
+    <div>
+      <h4>Fuente de datos</h4>
+      <ul>
+        <li>CNPV 2002 · 2012 · 2022</li>
+        <li>IV Censo Nacional Indígena 2002 · 2012 · 2022</li>
+        <li>Autor del estudio: Roberto Céspedes (INE/UNFPA/BID)</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Contacto INE</h4>
+      <ul>
+        <li>www.ine.gov.py</li>
+        <li>info@ine.gov.py</li>
+        <li>Tel. (021) 729 5400</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">Visualización de elaboración propia a partir de datos del INE Paraguay · No constituye una publicación oficial del INE.</div>
+</footer>
+
+<script>
+function initDashboard(){
+if (window.__dashInit) return;
+window.__dashInit = true;
+
+Chart.defaults.font.family = "'Manrope', sans-serif";
+Chart.defaults.color = '#5E6E76';
+Chart.defaults.font.size = 11.5;
+
+const COLORS = {
+  maroon:'#274565', maroonD:'#1A2E44', maroonL:'#df3d2e',
+  gold:'#da8451', rose:'#E3D2CE', roseD:'#B7928C',
+  ink:'#1C2A34', sand:'#BCC7C9', teal:'#36B8DB'
+};
+const PALETTE5 = ['#274565','#da8451','#df3d2e','#36B8DB','#7CBCD3'];
+
+function baseBar(ctx, labels, datasets, opts={}){
+  return new Chart(ctx, {
+    type:'bar',
+    data:{labels, datasets},
+    options:Object.assign({
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, padding:16}},
+        tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8, titleFont:{weight:700}}
+      },
+      scales:{
+        x:{grid:{display:false}},
+        y:{grid:{color:'#E3E7E8'}, ticks:{callback:v=>v+'%'}}
+      }
+    }, opts)
+  });
+}
+
+/* ---------- 1. TIPOS DE HOGAR ---------- */
+new Chart(document.getElementById('chartTipos'), {
+  type:'bar',
+  data:{
+    labels:['Unipersonal','Nuclear completo','Nuclear incompleto','Extendido','Compuesto'],
+    datasets:[
+      {label:'2002', data:[8.4,45.6,8.6,32.4,5.1], backgroundColor:COLORS.sand, borderRadius:6},
+      {label:'2012', data:[11.8,49.8,9.4,26.6,2.4], backgroundColor:COLORS.roseD, borderRadius:6},
+      {label:'2022', data:[15.5,44.5,11.2,26.7,2.2], backgroundColor:COLORS.maroon, borderRadius:6},
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, padding:16}}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{grid:{display:false}}, y:{grid:{color:'#E3E7E8'}, ticks:{callback:v=>v+'%'}}}
+  }
+});
+
+/* ---------- 2. URBANO / RURAL ---------- */
+const URDATA = {
+  '2002':{urbana:[8.6,43.2,9.4,33.5,5.3], rural:[8.1,49.0,7.4,30.8,4.7]},
+  '2012':{urbana:[11.8,47.2,10.3,28.2,2.6], rural:[11.8,53.7,8.2,24.2,2.1]},
+  '2022':{urbana:[14.8,42.4,11.3,28.9,2.5], rural:[16.8,48.9,10.8,22.1,1.4]}
+};
+const urLabels = ['Unipersonal','Nuclear completo','Nuclear incompleto','Extendido','Compuesto'];
+let chartUR = new Chart(document.getElementById('chartUR'), {
+  type:'bar',
+  data:{labels:urLabels, datasets:[
+    {label:'Urbana', data:URDATA['2002'].urbana, backgroundColor:COLORS.gold, borderRadius:6},
+    {label:'Rural', data:URDATA['2002'].rural, backgroundColor:COLORS.maroon, borderRadius:6},
+  ]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8}}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{grid:{display:false}, ticks:{font:{size:10}}}, y:{grid:{color:'#E3E7E8'}, ticks:{callback:v=>v+'%'}}}}
+});
+document.querySelectorAll('[data-ur]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-ur]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const y = btn.dataset.ur;
+    chartUR.data.datasets[0].data = URDATA[y].urbana;
+    chartUR.data.datasets[1].data = URDATA[y].rural;
+    chartUR.update();
+  });
+});
+
+/* ---------- 3. TAMAÑO ---------- */
+new Chart(document.getElementById('chartTamano'), {
+  type:'line',
+  data:{
+    labels:['2002','2012','2022'],
+    datasets:[
+      {label:'Total', data:[4.6,3.9,3.4], borderColor:COLORS.maroon, backgroundColor:COLORS.maroon, tension:.35, borderWidth:3},
+      {label:'Nuclear completo', data:[4.6,4.0,3.6], borderColor:COLORS.gold, backgroundColor:COLORS.gold, tension:.35, borderWidth:2, borderDash:[4,3]},
+      {label:'Nuclear incompleto', data:[3.4,3.1,2.8], borderColor:COLORS.teal, backgroundColor:COLORS.teal, tension:.35, borderWidth:2, borderDash:[4,3]},
+      {label:'Extendido', data:[5.7,5.2,4.7], borderColor:COLORS.roseD, backgroundColor:COLORS.roseD, tension:.35, borderWidth:2, borderDash:[4,3]},
+      {label:'Compuesto', data:[5.4,4.8,4.5], borderColor:COLORS.maroonL, backgroundColor:COLORS.maroonL, tension:.35, borderWidth:2, borderDash:[4,3]},
+    ]
+  },
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, font:{size:10.5}}}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{grid:{display:false}}, y:{grid:{color:'#E3E7E8'}, title:{display:true, text:'Personas por hogar'}}}}
+});
+
+/* ---------- 4. COMPOSICION ---------- */
+new Chart(document.getElementById('chartComposicion'), {
+  type:'bar',
+  data:{labels:['2002','2012','2022'], datasets:[
+    {label:'Con hijos y/o pariente', data:[77.6,71.8,66.8], backgroundColor:COLORS.maroon, borderRadius:6, stack:'s'},
+    {label:'Sin hijos ni pariente', data:[22.4,28.2,33.2], backgroundColor:COLORS.gold, borderRadius:6, stack:'s'},
+  ]},
+  options:{responsive:true, maintainAspectRatio:false, indexAxis:'y',
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8}}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{stacked:true, grid:{color:'#E3E7E8'}, ticks:{callback:v=>v+'%'}}, y:{stacked:true, grid:{display:false}}}}
+});
+
+/* ---------- 5. JEFATURA por tipo (slider) ---------- */
+const JEF = {
+  0:[25.9,33.2,8.6,82.6,32.9,28.8],
+  1:[36.4,35.5,23.2,80.9,45.2,40.0],
+  2:[41.0,37.9,26.9,81.8,48.9,43.6]
+};
+const jefLabels = ['Total','Unipersonal','Nuclear completo','Nuclear incompleto','Extendido','Compuesto'];
+const yearsMap = ['2002','2012','2022'];
+let chartJefatura = new Chart(document.getElementById('chartJefatura'), {
+  type:'bar',
+  data:{labels:jefLabels, datasets:[{label:'% jefatura femenina', data:JEF[2], backgroundColor:PALETTE5.concat(['#B5651D']), borderRadius:8}]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{grid:{display:false}}, y:{max:100, grid:{color:'#E3E7E8'}, ticks:{callback:v=>v+'%'}}}}
+});
+document.getElementById('jefSlider').addEventListener('input', (e)=>{
+  const v = e.target.value;
+  document.getElementById('jefYear').textContent = yearsMap[v];
+  chartJefatura.data.datasets[0].data = JEF[v];
+  chartJefatura.update();
+});
+
+/* ---------- 6. ESTADO CIVIL JEFAS ---------- */
+new Chart(document.getElementById('chartEstadoCivil'), {
+  type:'bar',
+  data:{labels:['Casada','Unida','Viuda','Separada','Divorciada','Soltera'], datasets:[
+    {label:'2002', data:[24.4,14.4,20.4,9.3,1.6,29.2], backgroundColor:COLORS.sand, borderRadius:6},
+    {label:'2022', data:[21.4,26.8,13.3,5.5,2.4,27.4], backgroundColor:COLORS.maroon, borderRadius:6},
+  ]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8}}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{grid:{display:false}}, y:{grid:{color:'#E3E7E8'}, ticks:{callback:v=>v+'%'}}}}
+});
+
+/* ---------- 7. EDUCACION urbana/rural ---------- */
+new Chart(document.getElementById('chartEducacion'), {
+  type:'bar',
+  data:{labels:['Total','Unipersonal','Nuclear completo','Nuclear incompleto','Extendido','Compuesto'],
+  datasets:[
+    {label:'Jefe · Urbana', data:[10.6,9.9,11.2,9.3,9.7,11.1], backgroundColor:COLORS.gold, borderRadius:4},
+    {label:'Jefa · Urbana', data:[10.0,10.3,10.7,10.3,9.0,11.0], backgroundColor:'#EFC39D', borderRadius:4},
+    {label:'Jefe · Rural', data:[6.9,6.3,7.4,5.9,5.9,7.7], backgroundColor:COLORS.maroon, borderRadius:4},
+    {label:'Jefa · Rural', data:[6.5,5.5,7.5,6.8,5.5,7.2], backgroundColor:COLORS.maroonL, borderRadius:4},
+  ]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, font:{size:10.5}}}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{grid:{display:false}, ticks:{font:{size:10}}}, y:{grid:{color:'#E3E7E8'}, title:{display:true, text:'Años de estudio'}}}}
+});
+
+/* ---------- 8. NBI ---------- */
+const NBI = {
+  'Total':[6.4,10.4,10.6,8.3],
+  'Unipersonal':[1.0,14.2,8.4,21.4],
+  'Nuclear completo':[8.1,10.1,8.4,4.1],
+  'Nuclear incompleto':[4.5,11.2,9.2,14.1],
+  'Extendido':[7.3,8.7,16.2,5.5],
+  'Compuesto':[8.4,9.3,8.7,5.8]
+};
+const nbiInsights = {
+  'Total':'las mayores privaciones están en acceso a la educación (10,6%) e infraestructura sanitaria (10,4%).',
+  'Unipersonal':'privación extrema en capacidad de subsistencia (21,4%) pese a baja privación en vivienda (1,0%): buena vivienda, poco ingreso.',
+  'Nuclear completo':'predominan las privaciones materiales (infraestructura sanitaria 10,1%) sobre las de capital humano (subsistencia 4,1%).',
+  'Nuclear incompleto':'la subsistencia es la privación dominante (14,1%): 1 de cada 7 hogares con dificultades de ingreso.',
+  'Extendido':'el acceso a la educación es la privación más alta (16,2%): la más elevada entre todos los tipos.',
+  'Compuesto':'perfil equilibrado, con privaciones moderadas en todas las dimensiones; el de menor peso poblacional.'
+};
+let chartNBI = new Chart(document.getElementById('chartNBI'), {
+  type:'bar',
+  data:{labels:['Calidad de la vivienda','Infraestructura sanitaria','Acceso a la educación','Capacidad de subsistencia'],
+    datasets:[{label:'% de hogares', data:NBI['Total'], backgroundColor:[COLORS.gold,COLORS.maroon,COLORS.teal,COLORS.maroonL], borderRadius:8}]},
+  options:{responsive:true, maintainAspectRatio:false, indexAxis:'y',
+    plugins:{legend:{display:false}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{grid:{color:'#E3E7E8'}, ticks:{callback:v=>v+'%'}}, y:{grid:{display:false}}}}
+});
+document.querySelectorAll('[data-nbi]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-nbi]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const k = btn.dataset.nbi;
+    chartNBI.data.datasets[0].data = NBI[k];
+    chartNBI.update();
+    document.getElementById('nbiInsight').innerHTML = '<b>'+k+':</b> '+nbiInsights[k];
+  });
+});
+
+/* ---------- 9. CICLO DE VIDA ---------- */
+new Chart(document.getElementById('chartCiclo'), {
+  type:'line',
+  data:{labels:['2002','2012','2022'], datasets:[
+    {label:'Consolidación', data:[17.9,16.2,14.0], borderColor:COLORS.gold, backgroundColor:COLORS.gold, borderWidth:3, tension:.3},
+    {label:'Estabilización', data:[17.7,15.2,11.8], borderColor:COLORS.teal, backgroundColor:COLORS.teal, borderWidth:3, tension:.3},
+    {label:'Desmembramiento', data:[15.3,18.3,21.5], borderColor:COLORS.maroon, backgroundColor:COLORS.maroon, borderWidth:3, tension:.3},
+  ]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8}}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{grid:{display:false}}, y:{grid:{color:'#E3E7E8'}, ticks:{callback:v=>v+'%'}}}}
+});
+
+new Chart(document.getElementById('chartCicloDoble'), {
+  type:'bar',
+  data:{labels:['2002','2012','2022'], datasets:[
+    {label:'De pareja sola a estabilización', data:[65.9,57.8,50.1], backgroundColor:COLORS.gold, borderRadius:6, stack:'s'},
+    {label:'De desmembramiento a unipersonal mayor', data:[34.1,42.2,49.9], backgroundColor:COLORS.maroon, borderRadius:6, stack:'s'},
+  ]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, font:{size:10.5}}}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{stacked:true, grid:{display:false}}, y:{stacked:true, grid:{color:'#E3E7E8'}, ticks:{callback:v=>v+'%'}}}}
+});
+
+/* ---------- 10. UNIONES ---------- */
+new Chart(document.getElementById('chartUniones'), {
+  type:'bar',
+  data:{labels:['2002','2022'], datasets:[
+    {label:'15-29 años', data:[30.1,24.0], backgroundColor:COLORS.gold, borderRadius:6, stack:'s'},
+    {label:'30-39 años', data:[29.8,29.4], backgroundColor:COLORS.teal, borderRadius:6, stack:'s'},
+    {label:'40-64 años', data:[40.1,46.7], backgroundColor:COLORS.maroon, borderRadius:6, stack:'s'},
+  ]},
+  options:{responsive:true, maintainAspectRatio:false, indexAxis:'y',
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8}}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{stacked:true, grid:{color:'#E3E7E8'}, ticks:{callback:v=>v+'%'}}, y:{stacked:true, grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('chartCasadasUnidas'), {
+  type:'bar',
+  data:{labels:['2002','2022'], datasets:[
+    {label:'Casadas', data:[69.7,48.8], backgroundColor:COLORS.maroon, borderRadius:6, stack:'s'},
+    {label:'Unidas', data:[30.3,51.2], backgroundColor:COLORS.gold, borderRadius:6, stack:'s'},
+  ]},
+  options:{responsive:true, maintainAspectRatio:false, indexAxis:'y',
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8}}, tooltip:{backgroundColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{stacked:true, grid:{color:'#E3E7E8'}, ticks:{callback:v=>v+'%'}}, y:{stacked:true, grid:{display:false}}}}
+});
+
+/* ---------- 11. INDIGENA TIPOS ---------- */
+new Chart(document.getElementById('chartIndigenaTipos'), {
+  type:'bar',
+  data:{labels:['Unipersonal','Nuclear completo','Nuclear incompleto','Extendido','Compuesto'], datasets:[
+    {label:'2002', data:[5.3,52.6,4.8,35.1,2.3], backgroundColor:'rgba(255,255,255,.35)', borderRadius:6},
+    {label:'2012', data:[11.6,57.6,11.2,19.1,0.6], backgroundColor:'rgba(255,255,255,.6)', borderRadius:6},
+    {label:'2022', data:[13.7,51.3,14.9,19.3,0.8], backgroundColor:COLORS.gold, borderRadius:6},
+  ]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, color:'#fff'}}, tooltip:{backgroundColor:'#fff', titleColor:COLORS.maroonD, bodyColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{grid:{display:false}, ticks:{color:'rgba(255,255,255,.8)', font:{size:10}}}, y:{grid:{color:'rgba(255,255,255,.12)'}, ticks:{color:'rgba(255,255,255,.8)', callback:v=>v+'%'}}}}
+});
+
+/* ---------- 12. LENGUAS ---------- */
+const langData = [55.6,23.1,15.2,3.6,1.6,0.9];
+const langLabels = ['Guaraní','Lengua Maskoy/Enlhet-Enenlhet','Mataco Mataguayo','Zamuco','Guaicurú','No indígena'];
+new Chart(document.getElementById('chartLenguas'), {
+  type:'doughnut',
+  data:{labels:langLabels, datasets:[{data:langData, backgroundColor:[COLORS.gold,'#7CBCD3',COLORS.teal,'#7CBCD3','#D7DEDF','rgba(255,255,255,.25)'], borderWidth:2, borderColor:COLORS.maroonD}]},
+  options:{responsive:true, maintainAspectRatio:false, cutout:'58%',
+    plugins:{legend:{display:false}, tooltip:{backgroundColor:'#fff', titleColor:COLORS.maroonD, bodyColor:COLORS.maroonD, padding:10, cornerRadius:8}}}
+});
+const legendColors = [COLORS.gold,'#7CBCD3',COLORS.teal,'#7CBCD3','#D7DEDF','rgba(255,255,255,.5)'];
+document.getElementById('langLegend').innerHTML = langLabels.map((l,i)=>
+  `<span class="lang-chip"><span class="lang-dot" style="background:${legendColors[i]}"></span>${l} · ${langData[i]}%</span>`
+).join('');
+
+/* ---------- 13. JEFATURA INDIGENA POR FAMILIA ---------- */
+new Chart(document.getElementById('chartJefaturaIndigena'), {
+  type:'bar',
+  data:{labels:['Total','Guaraní','Lengua Maskoy/Enlhet-Enenlhet','Mataco Mataguayo','Zamuco','Guaicurú'], datasets:[
+    {label:'2002', data:[14.8,16.8,10.3,11.7,16.7,34.9], backgroundColor:'rgba(255,255,255,.35)', borderRadius:6},
+    {label:'2022', data:[43.6,50.6,29.7,36.4,42.3,60.9], backgroundColor:COLORS.gold, borderRadius:6},
+  ]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, color:'#fff'}}, tooltip:{backgroundColor:'#fff', titleColor:COLORS.maroonD, bodyColor:COLORS.maroonD, padding:10, cornerRadius:8}},
+    scales:{x:{grid:{display:false}, ticks:{color:'rgba(255,255,255,.8)', font:{size:9.5}}}, y:{grid:{color:'rgba(255,255,255,.12)'}, ticks:{color:'rgba(255,255,255,.8)', callback:v=>v+'%'}}}}
+});
+
+/* ---------- ACCORDION ---------- */
+document.querySelectorAll('.accordion-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const item = btn.parentElement;
+    const panel = item.querySelector('.accordion-panel');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.accordion-item').forEach(i=>{
+      i.classList.remove('open'); i.querySelector('.accordion-panel').style.maxHeight = null;
+    });
+    if(!isOpen){ item.classList.add('open'); panel.style.maxHeight = panel.scrollHeight+'px'; }
+  });
+});
+// init first open
+window.addEventListener('load', ()=>{
+  const first = document.querySelector('.accordion-item.open .accordion-panel');
+  if(first) first.style.maxHeight = first.scrollHeight+'px';
+});
+
+/* ---------- SCROLL REVEAL (mejora progresiva; el contenido ya es visible por defecto) ---------- */
+try{
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.remove('pending'); e.target.classList.add('show'); io.unobserve(e.target); } });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>{ el.classList.add('pending'); io.observe(el); });
+}catch(err){ console.error(err); }
+
+/* ---------- NAV ACTIVE STATE ---------- */
+const sections = document.querySelectorAll('section[id]');
+const navA = document.querySelectorAll('.navlinks a');
+const navObs = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      navA.forEach(a=>a.classList.remove('active'));
+      const active = document.querySelector('.navlinks a[href="#'+entry.target.id+'"]');
+      if(active) active.classList.add('active');
+    }
+  });
+},{rootMargin:'-40% 0px -50% 0px'});
+sections.forEach(s=>navObs.observe(s));
+
+}
+
+(function(){
+  var tries = 0;
+  function tryInit(){
+    if (typeof Chart !== 'undefined'){ initDashboard(); return; }
+    tries++;
+    if (tries > 100){ console.error('Chart.js no cargó.'); return; }
+    setTimeout(tryInit, 100);
+  }
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', tryInit);
+  } else { tryInit(); }
+  window.addEventListener('chartjs-ready', function(){ if(!window.__dashInit){ window.__dashInit=true; initDashboard(); } });
+})();
+</script>
+</body>
+</html>
